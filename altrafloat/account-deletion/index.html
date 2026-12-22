@@ -38,6 +38,8 @@ input, select, textarea, button {
 }
 button { cursor: pointer; }
 label { font-weight: bold; }
+button:disabled { cursor: wait; opacity: .65; }
+#form-feedback { max-width: 600px; }
 </style>
 
 </head>
@@ -57,8 +59,11 @@ label { font-weight: bold; }
         <p>Submitting a request does not mean deletion has already taken place.
         Requests may require identity or account verification. AltraFloat will
         communicate the outcome through an appropriate channel.</p>
-        <form action="https://formsubmit.co/altratradingbusiness@gmail.com"
+        <form id="deletion-form"
+              action="https://formspree.io/f/mwlbwopb"
               method="POST">
+        <input type="hidden" name="_subject"
+               value="AltraFloat account deletion request">
         <label for="name">Full name</label>
         <input id="name" name="Full name" required>
 
@@ -86,12 +91,48 @@ label { font-weight: bold; }
         </label>
 
         <p>Do not enter your password.</p>
-        <button type="submit">Submit deletion request</button>
+        <button id="submit-button" type="submit">Submit deletion request</button>
+        <p id="form-feedback" role="status" aria-live="polite"></p>
         </form>
         <p>Privacy contact:
         <a href="mailto:altratradingbusiness@gmail.com">
         altratradingbusiness@gmail.com</a></p>
         </main>
 <footer>AltraFloat · Ghana</footer>
+
+<script>
+const deletionForm = document.getElementById("deletion-form");
+const submitButton = document.getElementById("submit-button");
+const formFeedback = document.getElementById("form-feedback");
+
+deletionForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  submitButton.disabled = true;
+  formFeedback.textContent = "Submitting your request…";
+
+  try {
+    const response = await fetch(deletionForm.action, {
+      method: "POST",
+      body: new FormData(deletionForm),
+      headers: { "Accept": "application/json" }
+    });
+
+    if (response.ok) {
+      deletionForm.reset();
+      formFeedback.textContent =
+        "Your request has been submitted. This does not mean your account has already been deleted.";
+    } else {
+      formFeedback.textContent =
+        "We could not submit your request. Please try again later or contact altratradingbusiness@gmail.com.";
+    }
+  } catch (error) {
+    formFeedback.textContent =
+      "We could not connect to the submission service. Check your connection and try again, or contact altratradingbusiness@gmail.com.";
+  } finally {
+    submitButton.disabled = false;
+  }
+});
+</script>
+
 </body>
 </html>
